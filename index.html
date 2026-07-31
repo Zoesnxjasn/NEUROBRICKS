@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Child Support App Prototype</title>
+  <style>
+    @font-face {
+      font-family: "Roboto Condensed";
+      src: url("fonts/RobotoCondensed-Regular.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Roboto Condensed";
+      src: url("fonts/RobotoCondensed-Medium.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Roboto Condensed";
+      src: url("fonts/RobotoCondensed-Bold.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --blue: #4f72a6;
+      --sky: #58aeef;
+      --orange: #f6a638;
+      --purple: #91a7ea;
+      --peach: #ffe1c7;
+      --ink: #050505;
+      --muted: #6c6c6c;
+      --line: #e7e7e7;
+      --blue-soft: #e8f5ff;
+      --orange-soft: #fff0e4;
+      --purple-soft: #eeedff;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .12);
+      --radius-sm: 16px;
+      --radius-md: 20px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --page-inline: 24px;
+      --nav-inline: 36px;
+      --nav-height: 64px;
+      font-family: "Roboto Condensed", sans-serif;
+      color: var(--ink);
+      background: #f7f7f5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Roboto Condensed", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(88, 174, 239, .12), transparent 26%),
+        radial-gradient(circle at 90% 20%, rgba(246, 166, 56, .14), transparent 24%),
+        #f8f8f6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .prototype-shell {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .screen-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .screen-switcher button,
+    .pill-button {
+      border: 1px solid #d9d9d9;
+      background: var(--white);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .screen-switcher button.active,
+    .pill-button.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .stage {
+      display: grid;
+      justify-items: center;
+    }
+
+    .phone {
+      position: relative;
+      top: 0;
+      width: 421px;
+      height: 880px;
+      padding: 14px;
+      border-radius: 56px;
+      background: linear-gradient(145deg, #070707, #2a2a2a 42%, #030303);
+      box-shadow: var(--shadow);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50px;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 44px;
+      background: var(--white);
+    }
+
+    .island {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 22px;
+      width: 124px;
+      height: 36px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #000;
+    }
+
+    .island::after {
+      content: "";
+      position: absolute;
+      right: 16px;
+      top: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #123a91;
+      box-shadow: inset 0 0 0 3px #0a0a0a, 0 0 0 1px #174dce;
+    }
+
+    .statusbar {
+      position: absolute;
+      z-index: 3;
+      top: 26px;
+      left: 34px;
+      right: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .signals {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .status-icon {
+      display: block;
+      object-fit: contain;
+    }
+
+    .status-icon.signal { width: 22px; height: 18px; }
+    .status-icon.wifi { width: 20px; height: 18px; }
+    .status-icon.battery { width: 28px; height: 16px; }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(16px);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .scroll-area {
+      height: 100%;
+      overflow: auto;
+      padding: 92px var(--page-inline) 112px;
+      scrollbar-width: none;
+    }
+
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    .notification {
+      position: absolute;
+      z-index: 4;
+      top: 78px;
+      right: var(--page-inline);
+      width: 36px;
+      height: 36px;
+    }
+
+    .notification::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      width: 17px;
+      height: 20px;
+      border: 3px solid #000;
+      border-radius: 12px 12px 8px 8px;
+      border-top-width: 2px;
+    }
+
+    .notification::after {
+      content: none;
+    }
+
+    .home-greeting {
+      margin-top: 24px;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 400;
+    }
+
+    .hero-title {
+      width: 300px;
+      margin: 4px 0 16px;
+      font-size: 40px;
+      line-height: 44px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 345px;
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid #e3e3e3;
+      border-radius: var(--radius-sm);
+      background: #f6f6f6;
+      color: #5f5f5f;
+      font-size: 14px;
+      line-height: 20px;
+      white-space: nowrap;
+    }
+
+    .search span {
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .search-icon {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #000;
+      border-radius: 50%;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .search-icon::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 3px;
+      right: -8px;
+      bottom: -4px;
+      background: #000;
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+
+    .quick-card,
+    .resource-row,
+    .story-card,
+    .report-card {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .quick-card {
+      height: 112px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-card > img {
+      align-self: center;
+      justify-self: center;
+    }
+
+    .quick-card > div,
+    .resource-row > div {
+      min-width: 0;
+      align-self: center;
+    }
+
+    .quick-card h3,
+    .resource-row h3,
+    .report-card h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .quick-card p,
+    .resource-row p,
+    .report-card p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 17px;
+      color: #111;
+    }
+
+    .quick-card h3 {
+      max-width: 90px;
+      font-size: 16px;
+      line-height: 19px;
+      letter-spacing: -0.2px;
+      overflow: visible;
+    }
+
+    .quick-card p {
+      max-width: 94px;
+      font-size: 10px;
+      line-height: 14px;
+    }
+
+    .resource-row h3 {
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .resource-row p {
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .soft-blue { background: var(--blue-soft); }
+    .soft-orange { background: var(--orange-soft); }
+    .soft-purple { background: var(--purple-soft); }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      height: 32px;
+      margin: 24px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 32px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .section-head button {
+      appearance: none;
+      border: 0;
+      background: none;
+      font-size: 16px;
+      line-height: 20px;
+      color: #000;
+      cursor: pointer;
+    }
+
+    .resource-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .resource-row {
+      height: 64px;
+      display: grid;
+      grid-template-columns: 48px 1fr 24px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+    }
+
+    .resource-row .icon-img {
+      align-self: center;
+      justify-self: center;
+    }
+
+    .chevron {
+      width: 17px;
+      height: 17px;
+      border-top: 4px solid #000;
+      border-right: 4px solid #000;
+      transform: rotate(45deg);
+      justify-self: center;
+    }
+
+    .story-card {
+      height: 132px;
+      padding: 16px;
+      background: var(--orange-soft);
+    }
+
+    .story-card .tag {
+      margin-bottom: 8px;
+      color: #ff7a00;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .story-card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 700;
+    }
+
+    .story-card p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+    }
+
+    .dots {
+      display: grid;
+      place-items: center;
+      margin-top: 8px;
+    }
+
+    .dots img {
+      width: 38px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    .data-title,
+    .profile-title {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .game-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .game-card {
+      position: relative;
+      height: 95px;
+      border-radius: 10px;
+      padding: 13px 8px;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .18s ease, filter .18s ease;
+    }
+
+    .game-card.selected::after {
+      content: none;
+    }
+
+    .game-card.selected::before {
+      content: none;
+    }
+
+    .game-card.soft-blue:not(.selected) {
+      background: rgba(232, 245, 255, .55);
+    }
+
+    .game-card.soft-orange:not(.selected) {
+      background: rgba(255, 240, 228, .55);
+    }
+
+    .game-card.soft-purple:not(.selected) {
+      background: rgba(238, 237, 255, .55);
+    }
+
+    .data-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .data-tabs button {
+      border: 1px solid #e3e3e3;
+      background: #fff;
+      min-height: 58px;
+      border-radius: 8px;
+      padding: 0 8px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .data-tabs button.active {
+      border-color: #000;
+      background: #000;
+      color: #fff;
+    }
+
+    .filter-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .filter-line .black-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #000;
+      color: #fff;
+      border-radius: 13px;
+      padding: 8px 11px 8px 14px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .chip-arrow {
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-1px) rotate(45deg);
+    }
+
+    .chart-panel {
+      border: 1px solid #ededed;
+      border-radius: 16px;
+      padding: 16px 12px;
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(0,0,0,.02);
+    }
+
+    .chart-panel h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+    }
+
+    .bar-chart {
+      height: 230px;
+      display: grid;
+      grid-template-columns: 30px repeat(5, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding-top: 8px;
+    }
+
+    .axis {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #111;
+      padding-bottom: 28px;
+    }
+
+    .bar-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      gap: 3px;
+      height: 172px;
+      position: relative;
+    }
+
+    .bar {
+      border-radius: 2px 2px 0 0;
+      min-height: 10px;
+    }
+
+    .b-blue { background: #2879c9; }
+    .b-orange { background: #ff8d11; }
+    .b-purple { background: #928af1; }
+
+    .bar-label {
+      position: absolute;
+      bottom: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 28px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .legend i,
+    .ability-legend i {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .mood-chart {
+      position: relative;
+      height: 185px;
+      margin: 0 8px 14px;
+      border-left: 1px solid #bdbdbd;
+      border-bottom: 1px solid #bdbdbd;
+    }
+
+    .mood-line {
+      position: absolute;
+      inset: 8px 2px 20px 18px;
+    }
+
+    .mood-line svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .mood-dot {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ff8d11;
+      transform: translate(-50%, -50%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.05);
+    }
+
+    .face {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      display: block;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+    }
+
+    .mood-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      font-size: 11px;
+      font-weight: 700;
+      padding-left: 26px;
+      margin-top: -6px;
+      text-align: center;
+    }
+
+    .distribution {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dist-card {
+      text-align: center;
+      border-radius: 8px;
+      padding: 12px 4px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .dist-card strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 24px;
+      line-height: 28px;
+    }
+
+    .date-nav {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      margin: 8px 0 14px;
+      text-align: center;
+      font-size: 17px;
+      line-height: 24px;
+      font-weight: 700;
+    }
+
+    .date-nav button {
+      border: 0;
+      background: transparent;
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .ability {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    .donut {
+      width: 156px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(#2879c9 0 28%, #58aeef 28% 52%, #ff8d11 52% 75%, #928af1 75% 100%);
+      position: relative;
+    }
+
+    .donut::before {
+      content: "";
+      position: absolute;
+      inset: 43px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .donut::after {
+      content: "Overall\A 78";
+      white-space: pre;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font-size: 12px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    .ability-legend {
+      display: grid;
+      gap: 12px;
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 500;
+    }
+
+    .ability-legend div {
+      display: grid;
+      grid-template-columns: 18px 1fr 30px;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ability-legend strong {
+      font-size: 20px;
+      line-height: 24px;
+      justify-self: end;
+    }
+
+    .primary-action {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: #000;
+      color: #fff;
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 500;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+
+    .profile-title {
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
+
+    .profile-head {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+
+    .profile-name {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .edit-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      line-height: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      margin: 24px 0;
+    }
+
+    .stats strong {
+      display: block;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .stats span {
+      display: block;
+      margin-top: 2px;
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 8px;
+      margin: 24px 0 20px;
+    }
+
+    .settings-item {
+      display: grid;
+      grid-template-columns: 40px 1fr 20px;
+      align-items: center;
+      height: 48px;
+      padding: 0;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 400;
+    }
+
+    .report-card {
+      display: grid;
+      grid-template-columns: 96px 1fr 20px;
+      align-items: center;
+      height: 116px;
+      padding: 16px;
+      background: var(--orange-soft);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      z-index: 100;
+      left: 50%;
+      bottom: 18px;
+      width: 321px;
+      height: var(--nav-height);
+      padding: 8px 18px 6px;
+      transform: translateX(-50%);
+      border-radius: 32px;
+      background: #000;
+      color: #fff;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      box-shadow: 0 12px 22px rgba(0,0,0,.18);
+    }
+
+    .nav-item {
+      position: relative;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      color: #fff;
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 400;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nav-item.active {
+      font-weight: 500;
+    }
+
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      width: 32px;
+      height: 3px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .notification::before {
+      content: none;
+    }
+
+    .notification img {
+      display: block;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .hidden { display: none; }
+
+    img.icon-img,
+    img.line-img,
+    img.nav-img,
+    img.chevron-img,
+    img.search-img {
+      display: block;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    img.icon-img {
+      width: 56px;
+      height: 64px;
+    }
+
+    .quick-card img.icon-img {
+      width: 46px;
+      height: 56px;
+      justify-self: center;
+    }
+
+    .resource-row img.icon-img {
+      width: 48px;
+      height: 48px;
+    }
+
+    img.line-img {
+      width: 28px;
+      height: 28px;
+    }
+
+    img.nav-img {
+      width: 28px;
+      height: 28px;
+    }
+
+    img.chevron-img {
+      width: 24px;
+      height: 24px;
+      justify-self: center;
+    }
+
+    img.search-img {
+      width: 24px;
+      height: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .prototype-shell { padding: 18px; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .screen-switcher { justify-content: flex-start; }
+      .stage { grid-template-columns: 1fr; }
+      .phone { position: relative; top: 0; margin: 0 auto; }
+    }
+
+    @media (max-width: 460px) {
+      .prototype-shell { padding: 10px; }
+      .ability { grid-template-columns: 1fr; justify-items: center; }
+      .ability-legend { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="prototype-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>儿童支持 App 原型</h1>
+        <p>五个核心页面高保真复刻，可点击切换主页、数据页状态和个人页。</p>
+      </div>
+      <nav class="screen-switcher" aria-label="页面切换">
+        <button class="active" data-screen="home">Home</button>
+        <button data-screen="usage">Usage</button>
+        <button data-screen="emotion">Emotion</button>
+        <button data-screen="ability">Assessment</button>
+        <button data-screen="profile">Profile</button>
+      </nav>
+    </header>
+
+    <section class="stage">
+      <div class="phone" aria-label="移动端原型">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="statusbar">
+            <span>9:41</span>
+            <div class="signals" aria-hidden="true">
+              <img class="status-icon signal" src="assets/cellular-signal.png" alt="">
+              <img class="status-icon wifi" src="assets/wifi.png" alt="">
+              <img class="status-icon battery" src="assets/battery.png" alt="">
+            </div>
+          </div>
+
+          <section class="page active" id="home">
+            <div class="notification"><img src="assets/notification-unread.png" alt=""></div>
+            <div class="scroll-area">
+              <div class="home-greeting">Hello, Zoe</div>
+              <h2 class="hero-title">How can we<br>help today?</h2>
+              <div class="search"><img class="search-img" src="assets/search.png" alt=""><span>Search resources, experts, community</span></div>
+              <div class="quick-grid">
+                <article class="quick-card soft-blue">
+                  <img class="icon-img" src="assets/online-assessment.png" alt="">
+                  <div>
+                    <h3>Online<br>Assessment</h3>
+                    <p>Understand your child’s development</p>
+                  </div>
+                </article>
+                <article class="quick-card soft-orange">
+                  <img class="icon-img" src="assets/online-consultation.png" alt="">
+                  <div>
+                    <h3>Online<br>Consultation</h3>
+                    <p>Browse experts and book a video call</p>
+                  </div>
+                </article>
+              </div>
+              <div class="section-head">
+                <h2>Question Center</h2>
+                <button>View All</button>
+              </div>
+              <div class="resource-list">
+                <article class="resource-row soft-blue">
+                  <img class="icon-img" src="assets/intervention-methods.png" alt="">
+                  <div><h3>Intervention Methods</h3><p>Practical, evidence-based strategies</p></div>
+                  <img class="chevron-img" src="assets/chevron.png" alt="">
+                </article>
+                <article class="resource-row soft-orange">
+                  <img class="icon-img" src="assets/parent-guides.png" alt="">
+                  <div><h3>Parent Guides</h3><p>Clear guidance for everyday support</p></div>
+                  <img class="chevron-img" src="assets/chevron.png" alt="">
+                </article>
+                <article class="resource-row soft-purple">
+                  <img class="icon-img" src="assets/support-resources.png" alt="">
+                  <div><h3>Support Resources</h3><p>Tools, services, and trusted help</p></div>
+                  <img class="chevron-img" src="assets/chevron.png" alt="">
+                </article>
+              </div>
+              <div class="section-head"><h2>Community</h2></div>
+              <article class="story-card">
+                <div class="tag">PARENT STORY</div>
+                <h3>Small steps, meaningful progress</h3>
+                <p>How one family built a calmer daily routine.</p>
+                <div class="dots"><img src="assets/carousel-indicator.png" alt=""></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="usage">
+            <div class="notification"><img src="assets/notification-unread.png" alt=""></div>
+            <div class="scroll-area">
+              <h2 class="data-title">Game Data</h2>
+              <div class="game-strip">
+                <article class="game-card soft-blue selected"><img class="icon-img" src="assets/car.png" alt=""><span>Kingdom<br>of Cars</span></article>
+                <article class="game-card soft-orange"><img class="icon-img" src="assets/burger.png" alt=""><span>Magic<br>Burger</span></article>
+                <article class="game-card soft-purple"><img class="icon-img" src="assets/note.png" alt=""><span>Note<br>Challenge</span></article>
+              </div>
+              <div class="data-tabs">
+                <button class="active" data-screen="usage">Usage<br>Duration</button>
+                <button data-screen="emotion">Emotional<br>Health</button>
+                <button data-screen="ability">Comprehensive<br>Assessment</button>
+              </div>
+              <div class="filter-line"><span class="black-chip">This Week<span class="chip-arrow" aria-hidden="true"></span></span></div>
+              <article class="chart-panel">
+                <h2>Daily Play Time</h2>
+                <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Minutes</div>
+                <div class="bar-chart">
+                  <div class="axis"><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div>
+                  <div class="bar-group"><i class="bar b-blue" style="height:72px"></i><i class="bar b-orange" style="height:48px"></i><i class="bar b-purple" style="height:28px"></i><span class="bar-label">Mon 22</span></div>
+                  <div class="bar-group"><i class="bar b-blue" style="height:96px"></i><i class="bar b-orange" style="height:64px"></i><i class="bar b-purple" style="height:34px"></i><span class="bar-label">Tue 23</span></div>
+                  <div class="bar-group"><i class="bar b-blue" style="height:118px"></i><i class="bar b-orange" style="height:82px"></i><i class="bar b-purple" style="height:50px"></i><span class="bar-label">Wed 24</span></div>
+                  <div class="bar-group"><i class="bar b-blue" style="height:102px"></i><i class="bar b-orange" style="height:58px"></i><i class="bar b-purple" style="height:35px"></i><span class="bar-label">Thu 25</span></div>
+                  <div class="bar-group"><i class="bar b-blue" style="height:65px"></i><i class="bar b-orange" style="height:44px"></i><i class="bar b-purple" style="height:27px"></i><span class="bar-label">Fri 26</span></div>
+                </div>
+                <div class="legend">
+                  <span><i class="b-blue"></i>Kingdom of Cars</span>
+                  <span><i class="b-orange"></i>Magic Burger</span>
+                  <span><i class="b-purple"></i>Note Challenge</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="emotion">
+            <div class="notification"><img src="assets/notification-unread.png" alt=""></div>
+            <div class="scroll-area">
+              <h2 class="data-title">Game Data</h2>
+              <div class="game-strip">
+                <article class="game-card soft-blue selected"><img class="icon-img" src="assets/car.png" alt=""><span>Kingdom<br>of Cars</span></article>
+                <article class="game-card soft-orange"><img class="icon-img" src="assets/burger.png" alt=""><span>Magic<br>Burger</span></article>
+                <article class="game-card soft-purple"><img class="icon-img" src="assets/note.png" alt=""><span>Note<br>Challenge</span></article>
+              </div>
+              <div class="data-tabs">
+                <button data-screen="usage">Usage<br>Duration</button>
+                <button class="active" data-screen="emotion">Emotional<br>Health</button>
+                <button data-screen="ability">Comprehensive<br>Assessment</button>
+              </div>
+              <div class="filter-line"><span>Today⌄</span><span>View Detailed Report →</span></div>
+              <article class="chart-panel">
+                <h2>Mood Through the Day</h2>
+                <div class="mood-chart">
+                  <div class="axis" style="position:absolute;left:-22px;top:0;bottom:0;padding-bottom:0;"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+                  <div class="mood-line">
+                    <svg viewBox="0 0 260 130" aria-hidden="true">
+                      <polyline points="15,105 75,78 135,40 195,46 245,100" fill="none" stroke="#2879c9" stroke-width="3" />
+                    </svg>
+                    <span class="mood-dot" style="left:6%;top:80%"></span>
+                    <span class="mood-dot" style="left:29%;top:60%"></span>
+                    <span class="mood-dot" style="left:52%;top:30%"></span>
+                    <span class="mood-dot" style="left:75%;top:35%"></span>
+                    <span class="mood-dot" style="left:94%;top:76%"></span>
+                    <img class="face" style="left:6%;top:66%" src="assets/mood-sad-purple.png" alt="">
+                    <img class="face" style="left:29%;top:43%" src="assets/mood-neutral-purple.png" alt="">
+                    <img class="face" style="left:52%;top:18%" src="assets/mood-happy-blue.png" alt="">
+                    <img class="face" style="left:75%;top:20%" src="assets/mood-happy-orange.png" alt="">
+                    <img class="face" style="left:94%;top:66%" src="assets/mood-sad-purple.png" alt="">
+                  </div>
+                </div>
+                <div class="mood-labels"><span>8 AM</span><span>10 AM</span><span>12 PM</span><span>2 PM</span><span>4 PM</span></div>
+                <h2 style="margin-top:24px;">Emotion Distribution</h2>
+                <div class="distribution">
+                  <div class="dist-card soft-blue">Calm<strong>52%</strong></div>
+                  <div class="dist-card soft-orange">Engaged<strong>34%</strong></div>
+                  <div class="dist-card soft-purple">Overwhelmed<strong>14%</strong></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="ability">
+            <div class="notification"><img src="assets/notification-unread.png" alt=""></div>
+            <div class="scroll-area">
+              <h2 class="data-title">Game Data</h2>
+              <div class="game-strip">
+                <article class="game-card soft-blue selected"><img class="icon-img" src="assets/car.png" alt=""><span>Kingdom<br>of Cars</span></article>
+                <article class="game-card soft-orange"><img class="icon-img" src="assets/burger.png" alt=""><span>Magic<br>Burger</span></article>
+                <article class="game-card soft-purple"><img class="icon-img" src="assets/note.png" alt=""><span>Note<br>Challenge</span></article>
+              </div>
+              <div class="data-tabs">
+                <button data-screen="usage">Usage<br>Duration</button>
+                <button data-screen="emotion">Emotional<br>Health</button>
+                <button class="active" data-screen="ability">Comprehensive<br>Assessment</button>
+              </div>
+              <div class="date-nav"><button>‹</button><span>July 25, 2026</span><button>›</button></div>
+              <article class="chart-panel">
+                <h2>Ability Overview</h2>
+                <div class="ability">
+                  <div class="donut"></div>
+                  <div class="ability-legend">
+                    <div><i class="b-blue"></i><span>Hand-eye<br>Coordination</span><strong>82</strong></div>
+                    <div><i style="background:#58aeef"></i><span>Spatial<br>Cognition</span><strong>76</strong></div>
+                    <div><i class="b-orange"></i><span>Imitation &<br>Creativity</span><strong>74</strong></div>
+                    <div><i class="b-purple"></i><span>Sensory<br>Regulation</span><strong>80</strong></div>
+                  </div>
+                </div>
+              </article>
+              <button class="primary-action">View Detailed Report</button>
+            </div>
+          </section>
+
+          <section class="page" id="profile">
+            <div class="scroll-area">
+              <h2 class="profile-title">Profile</h2>
+              <div class="profile-head">
+                <img class="avatar" src="assets/profile-avatar.png" alt="">
+                <div>
+                  <h2 class="profile-name">Zoe Carter</h2>
+                  <div class="edit-profile"><img class="line-img" style="width:28px;height:28px" src="assets/pencil.png" alt=""><span>Edit Profile</span></div>
+                </div>
+              </div>
+              <div class="stats"><div><strong>128</strong><span>Friends</span></div><div><strong>36</strong><span>Favorites</span></div></div>
+              <div class="settings-list">
+                <div class="settings-item"><img class="line-img" src="assets/user.png" alt=""><span>Account Settings</span><img class="chevron-img" src="assets/chevron.png" alt=""></div>
+                <div class="settings-item"><img class="line-img" src="assets/shield.png" alt=""><span>Privacy & Security</span><img class="chevron-img" src="assets/chevron.png" alt=""></div>
+                <div class="settings-item"><img class="line-img" src="assets/notification-bell.png" alt=""><span>Notification Settings</span><img class="chevron-img" src="assets/chevron.png" alt=""></div>
+                <div class="settings-item"><img class="line-img" src="assets/profile-search.png" alt=""><span>Search History</span><img class="chevron-img" src="assets/chevron.png" alt=""></div>
+                <div class="settings-item"><img class="line-img" src="assets/logout.png" alt=""><span>Log Out</span><img class="chevron-img" src="assets/chevron.png" alt=""></div>
+              </div>
+              <article class="report-card">
+                <img class="icon-img" src="assets/doc.png" alt="">
+                <div><h3>Diagnostic Report</h3><p>Results, recommendations and intervention history</p></div>
+                <img class="chevron-img" src="assets/chevron.png" alt="">
+              </article>
+            </div>
+          </section>
+
+          <nav class="bottom-nav" aria-label="底部导航">
+            <div class="nav-item active" data-screen="home" data-active-icon="assets/nav-home-active.png" data-inactive-icon="assets/nav-home-inactive.png"><img class="nav-img" src="assets/nav-home-active.png" alt=""><span>Home</span></div>
+            <div class="nav-item" data-screen="usage" data-active-icon="assets/nav-bars-active.png" data-inactive-icon="assets/nav-bars-inactive.png"><img class="nav-img" src="assets/nav-bars-inactive.png" alt=""><span>User Data</span></div>
+            <div class="nav-item" data-screen="profile" data-active-icon="assets/nav-profile-active.png" data-inactive-icon="assets/nav-profile-inactive.png"><img class="nav-img" src="assets/nav-profile-inactive.png" alt=""><span>Profile</span></div>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pages = [...document.querySelectorAll(".page")];
+    const switchers = [...document.querySelectorAll("[data-screen]")];
+    const navItems = [...document.querySelectorAll(".bottom-nav > .nav-item[data-screen]")];
+    const gameStrips = [...document.querySelectorAll(".game-strip")];
+
+    document.fonts.ready.then(() => {
+      if (!document.fonts.check('16px "Roboto Condensed"')) {
+        console.warn("Roboto Condensed 400/500/700 font files are missing from /fonts.");
+      }
+    });
+
+    function showScreen(id) {
+      pages.forEach((page) => page.classList.toggle("active", page.id === id));
+      document.querySelectorAll(".screen-switcher button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.screen === id);
+      });
+      navItems.forEach((item) => {
+        const active = id === item.dataset.screen || (["usage", "emotion", "ability"].includes(id) && item.dataset.screen === "usage");
+        item.classList.toggle("active", active);
+        const image = item.querySelector("img");
+        if (image) {
+          image.setAttribute("src", active ? item.dataset.activeIcon : item.dataset.inactiveIcon);
+        }
+      });
+    }
+
+    switchers.forEach((control) => {
+      control.addEventListener("click", () => showScreen(control.dataset.screen));
+    });
+
+    gameStrips.forEach((strip) => {
+      strip.querySelectorAll(".game-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          strip.querySelectorAll(".game-card").forEach((item) => item.classList.remove("selected"));
+          card.classList.add("selected");
+        });
+      });
+    });
+  </script>
+</body>
+</html>
